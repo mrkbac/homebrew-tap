@@ -1,0 +1,71 @@
+name: Update TinyTaskbar cask
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: TinyTaskbar release version without the v prefix
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-tinytaskbar-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Download and verify release
+        run: |
+          [[ "$GITHUB_REF" == "refs/heads/main" ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p dist
+          gh release download "v$VERSION" \
+            --repo mrkbac/tinytaskbar \
+            --pattern "TinyTaskbar-$VERSION.dmg" \
+            --pattern SHA256SUMS.txt \
+            --dir dist
+          (
+            cd dist
+            shasum -a 256 -c SHA256SUMS.txt
+          )
+
+      - name: Generate cask
+        run: |
+          checksum="$(shasum -a 256 "dist/TinyTaskbar-$VERSION.dmg" | awk '{print $1}')"
+          [[ "$checksum" =~ ^[0-9a-f]{64}$ ]]
+          mkdir -p Casks
+          sed \
+            -e "s/@VERSION@/$VERSION/g" \
+            -e "s/@SHA256@/$checksum/g" \
+            templates/tinytaskbar.rb.in > Casks/tinytaskbar.rb
+
+      - name: Install pre-commit
+        run: brew install pre-commit
+
+      - name: Audit cask
+        run: pre-commit run --files Casks/tinytaskbar.rb
+
+      - name: Commit cask
+        run: |
+          if [[ -z "$(git status --porcelain -- Casks/tinytaskbar.rb)" ]]; then
+            echo "Cask already describes TinyTaskbar $VERSION"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/tinytaskbar.rb
+          git commit -m "Update TinyTaskbar to $VERSION"
+          git push
