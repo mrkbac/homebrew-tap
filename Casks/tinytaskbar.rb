@@ -5,7 +5,7 @@ cask "tinytaskbar" do
   url "https://github.com/mrkbac/tinytaskbar/releases/download/v#{version}/TinyTaskbar-#{version}.dmg",
       verified: "github.com/mrkbac/tinytaskbar/"
   name "TinyTaskbar"
-  desc "Native window-first taskbar for macOS"
+  desc "Native window-first taskbar"
   homepage "https://github.com/mrkbac/tinytaskbar"
 
   livecheck do
