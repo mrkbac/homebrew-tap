@@ -1,9 +1,8 @@
 cask "tinytaskbar" do
-  version "1.3.0"
-  sha256 "d416955074e579786e1e8362de657d76b2fb21c218950a4067824a5b01d90971"
+  version "1.4.0"
+  sha256 "4b8e849f3ef05e625dc29a08ff565dad5ee1b158fe9724b83f08347ef1545377"
 
-  url "https://github.com/mrkbac/tinytaskbar/releases/download/v#{version}/TinyTaskbar-#{version}.dmg",
-      verified: "github.com/mrkbac/tinytaskbar/"
+  url "https://github.com/mrkbac/tinytaskbar/releases/download/v#{version}/TinyTaskbar-#{version}.dmg"
   name "TinyTaskbar"
   desc "Native window-first taskbar"
   homepage "https://github.com/mrkbac/tinytaskbar"
