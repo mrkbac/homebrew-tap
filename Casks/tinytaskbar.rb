@@ -1,6 +1,6 @@
 cask "tinytaskbar" do
-  version "1.4.0"
-  sha256 "4b8e849f3ef05e625dc29a08ff565dad5ee1b158fe9724b83f08347ef1545377"
+  version "1.4.1"
+  sha256 "b6baeb57f4901322affd963eb76ca9f072aba19f3a7c497d7846de011b08a179"
 
   url "https://github.com/mrkbac/tinytaskbar/releases/download/v#{version}/TinyTaskbar-#{version}.dmg"
   name "TinyTaskbar"
